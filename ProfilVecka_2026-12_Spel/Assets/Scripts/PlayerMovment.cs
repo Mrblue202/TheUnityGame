@@ -2,16 +2,13 @@ using UnityEngine;
 
 public class PlayerController : MonoBehaviour
 {
-    // Movement Variables
     public float moveSpeed = 8f;
     public float acceleration = 60f;
     public float deceleration = 60f;
 
-    // Camera Variables
     public float cameraLookAhead = 3f;
     public float cameraSmooth = 10f;
 
-    // Visibility
     public float viewDistance = 15f;
     public LayerMask wallLayer;
     public string hideableTag = "Enemy";
@@ -31,14 +28,12 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
-        float moveForward = Input.GetAxisRaw("Vertical");   
-        float moveSideways = Input.GetAxisRaw("Horizontal"); 
+        float moveForward = Input.GetAxisRaw("Vertical");
+        float moveSideways = Input.GetAxisRaw("Horizontal");
 
-        
         Vector2 localMove = (transform.up * moveForward) - (transform.right * moveSideways);
         moveInput = localMove.normalized;
 
-        // Run our functions
         LookAtMouse();
         MoveCamera();
         CheckVisibility();

@@ -114,3 +114,6 @@ public class ShotgunController : MonoBehaviour
         isReloading = false;
     }
 }
+
+
+

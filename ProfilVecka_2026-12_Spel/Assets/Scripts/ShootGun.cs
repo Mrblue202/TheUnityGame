@@ -15,6 +15,11 @@ public class ShotgunController : MonoBehaviour
     public LayerMask hitLayer;
     public string enemyTag = "Enemy";
 
+    [Header("Particle Effects")]
+    public GameObject enemyHitEffectPrefab;
+    public GameObject wallHitEffectPrefab;
+    public float effectLifetime = 2f;
+
     public float recoilForce = 5f;
     private Rigidbody2D rb;
 
@@ -68,11 +73,36 @@ public class ShotgunController : MonoBehaviour
 
             if (hit.collider != null)
             {
-                if (hit.collider.CompareTag(enemyTag))
+                bool isEnemy = hit.collider.CompareTag(enemyTag);
+                GameObject chosenEffect = isEnemy ? enemyHitEffectPrefab : wallHitEffectPrefab;
+
+                SpawnHitEffect(chosenEffect, hit.point, hit.normal);
+
+                if (isEnemy)
                 {
                     Destroy(hit.collider.gameObject);
                 }
             }
+        }
+    }
+
+    void SpawnHitEffect(GameObject effectPrefab, Vector2 hitPoint, Vector2 hitNormal)
+    {
+        if (effectPrefab == null) return;
+
+        
+        Quaternion rotation = Quaternion.FromToRotation(Vector3.up, hitNormal);
+        GameObject effectInstance = Instantiate(effectPrefab, hitPoint, rotation);
+
+        ParticleSystem ps = effectInstance.GetComponent<ParticleSystem>();
+        if (ps != null)
+        {
+            ps.Play();
+        }
+
+        if (effectLifetime > 0f)
+        {
+            Destroy(effectInstance, effectLifetime);
         }
     }
 

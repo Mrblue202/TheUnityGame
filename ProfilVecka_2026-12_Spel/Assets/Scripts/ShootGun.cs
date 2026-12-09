@@ -15,6 +15,14 @@ public class ShotgunController : MonoBehaviour
     public LayerMask hitLayer;
     public string enemyTag = "Enemy";
 
+    [Header("Bullet Tracer")]
+    public Material tracerMaterial;
+    public float tracerDuration = 0.06f;
+    public float tracerStartWidth = 0.06f;
+    public float tracerEndWidth = 0.01f;
+    public Color tracerStartColor = Color.yellow;
+    public Color tracerEndColor = new Color(1f, 0.8f, 0f, 0f);
+
     [Header("Particle Effects")]
     public GameObject enemyHitEffectPrefab;
     public GameObject wallHitEffectPrefab;
@@ -62,6 +70,7 @@ public class ShotgunController : MonoBehaviour
 
         float angleStep = pelletCount > 1 ? spreadAngle / (pelletCount - 1) : 0f;
         float minAngle = -spreadAngle / 2f;
+        Vector2 startPos = transform.position;
 
         for (int i = 0; i < pelletCount; i++)
         {
@@ -69,7 +78,10 @@ public class ShotgunController : MonoBehaviour
             Quaternion spreadRotation = Quaternion.Euler(0, 0, transform.eulerAngles.z + currentSpread);
             Vector2 shootDir = spreadRotation * Vector2.up;
 
-            RaycastHit2D hit = Physics2D.Raycast(transform.position, shootDir, range, hitLayer);
+            RaycastHit2D hit = Physics2D.Raycast(startPos, shootDir, range, hitLayer);
+            Vector2 endPos = hit.collider != null ? hit.point : startPos + shootDir * range;
+
+            StartCoroutine(SpawnTracer(startPos, endPos));
 
             if (hit.collider != null)
             {
@@ -94,11 +106,39 @@ public class ShotgunController : MonoBehaviour
         }
     }
 
+    IEnumerator SpawnTracer(Vector2 startPos, Vector2 endPos)
+    {
+        GameObject tracerObj = new GameObject("BulletTracer");
+        LineRenderer lr = tracerObj.AddComponent<LineRenderer>();
+
+        lr.positionCount = 2;
+        lr.SetPosition(0, new Vector3(startPos.x, startPos.y, 0f));
+        lr.SetPosition(1, new Vector3(endPos.x, endPos.y, 0f));
+
+        lr.useWorldSpace = true;
+        lr.startWidth = tracerStartWidth;
+        lr.endWidth = tracerEndWidth;
+        lr.startColor = tracerStartColor;
+        lr.endColor = tracerEndColor;
+        lr.numCapVertices = 4;
+
+        if (tracerMaterial != null)
+        {
+            lr.material = tracerMaterial;
+        }
+        else
+        {
+            lr.material = new Material(Shader.Find("Sprites/Default"));
+        }
+
+        yield return new WaitForSeconds(tracerDuration);
+        Destroy(tracerObj);
+    }
+
     void SpawnHitEffect(GameObject effectPrefab, Vector2 hitPoint, Vector2 hitNormal)
     {
         if (effectPrefab == null) return;
 
-        
         Quaternion rotation = Quaternion.FromToRotation(Vector3.up, hitNormal);
         GameObject effectInstance = Instantiate(effectPrefab, hitPoint, rotation);
 

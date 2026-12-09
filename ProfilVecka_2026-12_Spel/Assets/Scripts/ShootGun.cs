@@ -83,7 +83,7 @@ public class ShotgunController : MonoBehaviour
                     Enemy enemy = hit.collider.GetComponentInParent<Enemy>();
                     if (enemy != null)
                     {
-                        enemy.Die();
+                        enemy.OnShot(shootDir, hit.point);
                     }
                     else
                     {

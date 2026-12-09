@@ -80,7 +80,15 @@ public class ShotgunController : MonoBehaviour
 
                 if (isEnemy)
                 {
-                    Destroy(hit.collider.gameObject);
+                    Enemy enemy = hit.collider.GetComponentInParent<Enemy>();
+                    if (enemy != null)
+                    {
+                        enemy.Die();
+                    }
+                    else
+                    {
+                        Destroy(hit.collider.gameObject);
+                    }
                 }
             }
         }

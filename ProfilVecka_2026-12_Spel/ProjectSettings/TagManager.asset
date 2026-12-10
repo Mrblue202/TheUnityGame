@@ -42,11 +42,16 @@ TagManager:
   - name: Default
     uniqueID: 0
     locked: 0
+<<<<<<< HEAD
   - name: 'obove floor '
     uniqueID: 2060304301
     locked: 0
   - name: New Layer 2
     uniqueID: 3357793073
+=======
+  - name: New Layer 1
+    uniqueID: 3911576095
+>>>>>>> 333c38ce14614131a5ed115d6f002a7891b49540
     locked: 0
   m_RenderingLayers:
   - Default

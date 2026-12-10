@@ -7,6 +7,12 @@ public class PlayerController : MonoBehaviour
     public float acceleration = 60f;
     public float deceleration = 60f;
 
+    // Animation Variables (Switch between two sprites)
+    public SpriteRenderer playerSprite;
+    public Sprite walkSpriteA;
+    public Sprite walkSpriteB;
+    public float walkAnimSpeed = 0.15f; // Seconds per frame while moving
+
     // Camera Variables
     public float cameraLookAhead = 3f;
     public float cameraSmooth = 10f;
@@ -19,11 +25,23 @@ public class PlayerController : MonoBehaviour
     private Rigidbody2D rb;
     private Camera cam;
     private Vector2 moveInput;
+    private float animTimer;
+    private bool useSpriteA = true;
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
         cam = Camera.main;
+
+        if (playerSprite == null)
+        {
+            playerSprite = GetComponent<SpriteRenderer>();
+        }
+
+        if (playerSprite != null && walkSpriteA != null)
+        {
+            playerSprite.sprite = walkSpriteA;
+        }
 
         rb.gravityScale = 0f;
         rb.freezeRotation = true;
@@ -31,11 +49,10 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
-        
         if (cam == null)
         {
             cam = Camera.main;
-            if (cam == null) return; 
+            if (cam == null) return;
         }
 
         float moveVertical = Input.GetAxisRaw("Vertical");
@@ -44,6 +61,7 @@ public class PlayerController : MonoBehaviour
         moveInput = new Vector2(moveHorizontal, moveVertical).normalized;
 
         LookAtMouse();
+        AnimatePlayer();
         MoveCamera();
         CheckVisibility();
     }
@@ -59,6 +77,29 @@ public class PlayerController : MonoBehaviour
         else
         {
             rb.linearVelocity = Vector2.MoveTowards(rb.linearVelocity, Vector2.zero, deceleration * Time.fixedDeltaTime);
+        }
+    }
+
+    void AnimatePlayer()
+    {
+        if (playerSprite == null || walkSpriteA == null || walkSpriteB == null) return;
+
+        bool isMoving = rb.linearVelocity.magnitude > 0.1f;
+
+        if (!isMoving)
+        {
+            animTimer = 0f;
+            useSpriteA = true;
+            playerSprite.sprite = walkSpriteA;
+            return;
+        }
+
+        animTimer += Time.deltaTime;
+        if (animTimer >= walkAnimSpeed)
+        {
+            animTimer = 0f;
+            useSpriteA = !useSpriteA;
+            playerSprite.sprite = useSpriteA ? walkSpriteA : walkSpriteB;
         }
     }
 

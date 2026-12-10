@@ -42,6 +42,12 @@ TagManager:
   - name: Default
     uniqueID: 0
     locked: 0
+  - name: 'obove floor '
+    uniqueID: 2060304301
+    locked: 0
+  - name: New Layer 2
+    uniqueID: 3357793073
+    locked: 0
   m_RenderingLayers:
   - Default
   m_MigratedRenderPipelines: []

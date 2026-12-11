@@ -32,6 +32,15 @@ public class PlayButtonScene : MonoBehaviour
         button.onClick.AddListener(LoadTargetScene);
     }
 
+    private void OnEnable()
+    {
+        isLoading = false;
+        if (button != null)
+        {
+            button.interactable = true;
+        }
+    }
+
     private void LoadTargetScene()
     {
         if (isLoading) return;
@@ -49,7 +58,23 @@ public class PlayButtonScene : MonoBehaviour
         }
 
         isLoading = true;
-        button.interactable = false;
+        if (button != null)
+        {
+            button.interactable = false;
+        }
+
+        Time.timeScale = 1f;
+
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.PrepareFreshRound();
+        }
+
+        if (ScoreManager.Instance != null)
+        {
+            ScoreManager.Instance.ResetScore();
+        }
+
         SceneManager.LoadScene(sceneName);
     }
 }
